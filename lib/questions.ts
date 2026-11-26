@@ -1,6 +1,7 @@
 import type { Answers } from "./types";
 
 export type QuestionId =
+  | "hasBrokerContract"
   | "reasonForChange"
   | "searchStage"
   | "currentPropertyType"
@@ -9,7 +10,6 @@ export type QuestionId =
   | "ownershipDuration"
   | "needsSaleMoney"
   | "canCarryTwoMortgages"
-  | "hasSavings"
   | "priority"
   | "fullName"
   | "email"
@@ -42,6 +42,19 @@ export interface QuestionDef {
 }
 
 export const QUESTIONS: QuestionDef[] = [
+  // ── Admissibilidad ───────────────────────────────────────────────────────
+  {
+    id: "hasBrokerContract",
+    kind: "choice",
+    title: "¿Tiene actualmente un contrato de corretaje firmado con otro agente inmobiliario?",
+    subtitle: "Para la venta de su propiedad actual o la compra de la siguiente.",
+    autoAdvance: true,
+    choices: [
+      { value: "non", label: "No, no tengo un contrato firmado" },
+      { value: "oui", label: "Sí, tengo un contrato firmado con otro agente" },
+    ],
+  },
+
   // ── Étape 1 — Su proyecto ───────────────────────────────────────────────
   {
     id: "reasonForChange",
@@ -146,18 +159,6 @@ export const QUESTIONS: QuestionDef[] = [
     // propriétés — la question devient inutile.
     showIf: (a) => a.needsSaleMoney !== "oui_absolument",
   },
-  {
-    id: "hasSavings",
-    kind: "choice",
-    title: "¿Tiene ahorros disponibles para su próxima compra, independientemente de la venta de su propiedad actual?",
-    autoAdvance: true,
-    choices: [
-      { value: "oui", label: "Sí" },
-      { value: "non", label: "No" },
-      { value: "prefere_ne_pas_repondre", label: "Prefiero no responder" },
-    ],
-  },
-
   // ── Étape 4 — Sus prioridades ────────────────────────────────────────────
   {
     id: "priority",
@@ -206,8 +207,16 @@ export function getVisibleQuestions(answers: Answers): QuestionDef[] {
   return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers));
 }
 
+// Plus aucune question n'est posée après une réponse disqualifiante : la loi
+// sur le courtage immobilier interdit de représenter ou de solliciter une
+// personne déjà liée par un contrat de courtage actif avec un autre courtier.
+export function isDisqualified(a: Answers): boolean {
+  return a.hasBrokerContract === "oui";
+}
+
 export function isAnswered(q: QuestionDef, a: Answers): boolean {
   switch (q.id) {
+    case "hasBrokerContract": return !!a.hasBrokerContract;
     case "reasonForChange": return !!a.reasonForChange;
     case "searchStage": return !!a.searchStage;
     case "currentPropertyType": return !!a.currentPropertyType;
@@ -216,7 +225,6 @@ export function isAnswered(q: QuestionDef, a: Answers): boolean {
     case "ownershipDuration": return !!a.ownershipDuration;
     case "needsSaleMoney": return !!a.needsSaleMoney;
     case "canCarryTwoMortgages": return !!a.canCarryTwoMortgages;
-    case "hasSavings": return !!a.hasSavings;
     case "priority": return !!a.priority;
     case "fullName": return !!(a.fullName ?? "").trim();
     case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((a.email ?? "").trim());

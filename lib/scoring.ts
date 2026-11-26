@@ -7,8 +7,8 @@
 // score proche de 0 signifie que les deux options sont coordonnées de front
 // ("simultane").
 //
-// Les 3 facteurs financiers (besoin de l'argent de la vente, capacité à
-// porter deux hypothèques, économies indépendantes) pèsent le plus lourd —
+// Les 2 facteurs financiers (besoin de l'argent de la vente, capacité à
+// porter deux hypothèques) pèsent le plus lourd —
 // c'est ce qui détermine réellement si on PEUT acheter avant de vendre.
 // L'équité accumulée et la priorité de la personne affinent la recommandation.
 // ============================================================================
@@ -63,19 +63,6 @@ export function computeScoring(answers: Answers): ScoringResult {
       break;
     case "ne_sais_pas":
       add(0, "No está seguro(a) de poder mantener dos propiedades", "neutre");
-      break;
-  }
-
-  // ── Ahorros independientes de la venta ────────────────────────────────────
-  switch (answers.hasSavings) {
-    case "oui":
-      add(-14, "Tiene ahorros disponibles, independientes de la venta de su propiedad", "acheter");
-      break;
-    case "non":
-      add(14, "No tiene ahorros fuera de la venta de su propiedad actual", "vendre");
-      break;
-    case "prefere_ne_pas_repondre":
-      add(0, "Su situación de ahorros queda por validar con un agente", "neutre");
       break;
   }
 
