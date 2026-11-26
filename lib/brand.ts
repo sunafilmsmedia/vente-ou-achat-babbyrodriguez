@@ -80,16 +80,16 @@ export const BRAND: BrandConfig = {
   teamName: "Babby Rodriguez",
 
   region: "la Rive-Sud de Montreal",
-  city: "Longueuil",
+  city: "la Rive-Sud de Montreal",
 
   map: {
-    // Longueuil (Vieux-Longueuil). Ajuste au besoin.
+    // Centré sur Longueuil, au coeur de la Rive-Sud. Ajuste au besoin.
     center: [45.5312, -73.518],
     zoom: 13,
   },
 
   hero: {
-    chip: "Longueuil · Rive-Sud de Montreal",
+    chip: "Rive-Sud de Montreal",
     title: "¿Vender antes de comprar… o comprar antes de vender?",
     titleHighlight: "Vender",
     titleSoft: "comprar",

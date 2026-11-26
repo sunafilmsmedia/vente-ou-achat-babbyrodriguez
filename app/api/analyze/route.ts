@@ -7,7 +7,7 @@ import type { AnalyzeResponse, Answers, Report } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-const SYSTEM_PROMPT = `Usted es un experto en bienes raíces residenciales de Quebec (región de ${BRAND.region}, sector de ${BRAND.city}) que redacta una recomendación de estrategia personalizada para una persona que ya posee una propiedad y desea cambiarla.
+const SYSTEM_PROMPT = `Usted es un experto en bienes raíces residenciales de Quebec (región de ${BRAND.region}) que redacta una recomendación de estrategia personalizada para una persona que ya posee una propiedad y desea cambiarla.
 
 Su tarea NO ES decidir la estrategia — ya está determinada por un cálculo determinista provisto en "scoring.verdict" (vendre_avant | acheter_avant | simultane). Su rol es únicamente poner esa recomendación en palabras, de forma cálida, honesta y personalizada según las respuestas dadas.
 
