@@ -12,12 +12,6 @@ interface IncomingBody extends Partial<LeadPayload> {
   fbclid?: string;
 }
 
-function splitName(full: string): { firstName: string; lastName: string } {
-  const parts = full.trim().split(/\s+/);
-  if (parts.length === 1) return { firstName: parts[0], lastName: "" };
-  return { firstName: parts[0], lastName: parts.slice(1).join(" ") };
-}
-
 // Segmentation jour/nuit selon l'heure du Québec (America/Montreal).
 // Le fuseau IANA gère l'heure avancée automatiquement.
 //   Jour : 8 h → 20 h   Nuit : 20 h → 8 h
@@ -60,7 +54,8 @@ export async function POST(req: Request) {
   }
 
   const scoring = computeScoring(answers);
-  const { firstName, lastName } = splitName(name);
+  const firstName = (answers.firstName ?? "").trim();
+  const lastName = (answers.lastName ?? "").trim();
   const villeActuelle = regionNames(answers.currentCity);
   const segment = quebecSegment();
 

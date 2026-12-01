@@ -89,7 +89,8 @@ export interface Answers {
   priority?: Priority;
 
   // ── Coordonnées — collectées à la fin, avant le calcul ──────────────────
-  fullName?: string;
+  firstName?: string;
+  lastName?: string;
   email?: string;
   phone?: string;
 }

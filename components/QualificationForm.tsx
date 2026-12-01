@@ -31,13 +31,14 @@ const STEP_NAMES: Record<string, string> = {
   needsSaleMoney: "necesidad_dinero_venta",
   canCarryTwoMortgages: "capacidad_dos_hipotecas",
   priority: "prioridad",
-  fullName: "nombre",
+  firstName: "nombre",
+  lastName: "apellido",
   email: "correo",
   phone: "telefono",
 };
 
 // Champs dont la valeur est un choix prédéfini → sûr à transmettre. Jamais
-// fullName/email/phone (PII) : seul le nom de l'étape est suivi pour eux.
+// firstName/lastName/email/phone (PII) : seul le nom de l'étape est suivi pour eux.
 const CHOICE_FIELDS = new Set([
   "hasBrokerContract",
   "reasonForChange",
@@ -326,11 +327,21 @@ function QuestionRenderer({ question, answers, onUpdate }: RendererProps) {
           onChange={(v) => onUpdate({ priority: v as Answers["priority"] }, !!autoAdvance)}
         />
       );
-    case "fullName":
+    case "firstName":
       return (
         <TextQuestion
-          value={answers.fullName}
-          onChange={(v) => onUpdate({ fullName: v }, false)}
+          value={answers.firstName}
+          onChange={(v) => onUpdate({ firstName: v }, false)}
+          type={inputType}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+        />
+      );
+    case "lastName":
+      return (
+        <TextQuestion
+          value={answers.lastName}
+          onChange={(v) => onUpdate({ lastName: v }, false)}
           type={inputType}
           autoComplete={autoComplete}
           placeholder={placeholder}

@@ -11,7 +11,8 @@ export type QuestionId =
   | "needsSaleMoney"
   | "canCarryTwoMortgages"
   | "priority"
-  | "fullName"
+  | "firstName"
+  | "lastName"
   | "email"
   | "phone";
 
@@ -175,13 +176,21 @@ export const QUESTIONS: QuestionDef[] = [
 
   // ── Datos de contacto ────────────────────────────────────────────────────
   {
-    id: "fullName",
+    id: "firstName",
     kind: "text",
-    title: "¿Cuál es su nombre completo?",
+    title: "¿Cuál es su nombre?",
     subtitle: "Para saber a quién dirigirnos.",
     inputType: "text",
-    autoComplete: "name",
-    placeholder: "María Pérez",
+    autoComplete: "given-name",
+    placeholder: "María",
+  },
+  {
+    id: "lastName",
+    kind: "text",
+    title: "¿Cuál es su apellido?",
+    inputType: "text",
+    autoComplete: "family-name",
+    placeholder: "Pérez",
   },
   {
     id: "email",
@@ -226,7 +235,8 @@ export function isAnswered(q: QuestionDef, a: Answers): boolean {
     case "needsSaleMoney": return !!a.needsSaleMoney;
     case "canCarryTwoMortgages": return !!a.canCarryTwoMortgages;
     case "priority": return !!a.priority;
-    case "fullName": return !!(a.fullName ?? "").trim();
+    case "firstName": return !!(a.firstName ?? "").trim();
+    case "lastName": return !!(a.lastName ?? "").trim();
     case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((a.email ?? "").trim());
     case "phone": return (a.phone ?? "").replace(/\D/g, "").length >= 10;
   }

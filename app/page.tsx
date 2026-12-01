@@ -25,12 +25,13 @@ export type LeadResult = { stored: boolean; firstName: string };
 // Soumet le lead au webhook CRM dès la fin du questionnaire (les coordonnées
 // en font désormais partie) — en parallèle du calcul IA, pas après coup.
 async function submitLead(answers: Answers): Promise<LeadResult | null> {
-  const name = (answers.fullName ?? "").trim();
+  const firstName = (answers.firstName ?? "").trim();
+  const lastName = (answers.lastName ?? "").trim();
+  const name = [firstName, lastName].filter(Boolean).join(" ");
   const email = (answers.email ?? "").trim();
   const phone = (answers.phone ?? "").trim();
   if (!name || !email) return null;
 
-  const [firstNameRaw, ...lastParts] = name.split(/\s+/);
   try {
     const res = await fetch("/api/lead", {
       method: "POST",
@@ -51,8 +52,8 @@ async function submitLead(answers: Answers): Promise<LeadResult | null> {
       {
         email,
         phone: phone || undefined,
-        firstName: firstNameRaw,
-        lastName: lastParts.join(" ") || undefined,
+        firstName,
+        lastName: lastName || undefined,
       },
       {
         content_category: "real_estate_sell_or_buy_first",
@@ -60,7 +61,7 @@ async function submitLead(answers: Answers): Promise<LeadResult | null> {
       }
     );
     trackStep("soumis");
-    return { stored: !!data.stored, firstName: firstNameRaw };
+    return { stored: !!data.stored, firstName };
   } catch {
     return null;
   }
