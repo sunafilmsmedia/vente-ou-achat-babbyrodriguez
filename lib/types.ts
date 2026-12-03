@@ -15,12 +15,6 @@ export type ReasonForChange =
   | "quartier_ville"
   | "autre";
 
-export type SearchStage =
-  | "trouve"
-  | "visite"
-  | "annonces"
-  | "pas_commence";
-
 export type CurrentPropertyType =
   | "maison"
   | "condo"
@@ -72,7 +66,6 @@ export interface Answers {
 
   // ── Étape 1 — Ton projet ───────────────────────────────────────────────
   reasonForChange?: ReasonForChange;
-  searchStage?: SearchStage;
 
   // ── Étape 2 — Ta propriété actuelle ─────────────────────────────────────
   currentPropertyType?: CurrentPropertyType;
