@@ -47,12 +47,11 @@ export const QUESTIONS: QuestionDef[] = [
   {
     id: "hasBrokerContract",
     kind: "choice",
-    title: "¿Tiene actualmente un contrato de corretaje firmado con otro agente inmobiliario?",
-    subtitle: "Para la venta de su propiedad actual o la compra de la siguiente.",
+    title: "¿Tienes un contrato de corretaje firmado con otro agente?",
     autoAdvance: true,
     choices: [
-      { value: "non", label: "No, no tengo un contrato firmado" },
-      { value: "oui", label: "Sí, tengo un contrato firmado con otro agente" },
+      { value: "non", label: "No" },
+      { value: "oui", label: "Sí" },
     ],
   },
 
