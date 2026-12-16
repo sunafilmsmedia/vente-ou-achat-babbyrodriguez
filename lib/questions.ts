@@ -9,13 +9,9 @@ export type QuestionId =
   | "ownershipDuration"
   | "needsSaleMoney"
   | "canCarryTwoMortgages"
-  | "priority"
-  | "firstName"
-  | "lastName"
-  | "email"
-  | "phone";
+  | "priority";
 
-export type QuestionKind = "choice" | "regions" | "text";
+export type QuestionKind = "choice" | "regions";
 
 export interface Choice<V extends string = string> {
   value: V;
@@ -34,11 +30,6 @@ export interface QuestionDef {
   // kind "regions" seulement — combien de secteurs maximum (défaut : 1).
   maxRegions?: number;
   regionsPlaceholder?: string;
-  // kind "text" seulement.
-  inputType?: "text" | "email" | "tel";
-  placeholder?: string;
-  autoComplete?: string;
-  helper?: string;
 }
 
 export const QUESTIONS: QuestionDef[] = [
@@ -159,43 +150,6 @@ export const QUESTIONS: QuestionDef[] = [
       { value: "eviter_deplacement_double", label: "Evitar tener que mudarme dos veces" },
     ],
   },
-
-  // ── Datos de contacto ────────────────────────────────────────────────────
-  {
-    id: "firstName",
-    kind: "text",
-    title: "¿Cuál es su nombre?",
-    subtitle: "Para saber a quién dirigirnos.",
-    inputType: "text",
-    autoComplete: "given-name",
-    placeholder: "María",
-  },
-  {
-    id: "lastName",
-    kind: "text",
-    title: "¿Cuál es su apellido?",
-    inputType: "text",
-    autoComplete: "family-name",
-    placeholder: "Pérez",
-  },
-  {
-    id: "email",
-    kind: "text",
-    title: "¿Cuál es su correo electrónico?",
-    subtitle: "Ahí recibirá su estrategia.",
-    inputType: "email",
-    autoComplete: "email",
-    placeholder: "maria@ejemplo.com",
-  },
-  {
-    id: "phone",
-    kind: "text",
-    title: "¿Cuál es su número de teléfono?",
-    subtitle: "Para que un agente pueda contactarle rápidamente.",
-    inputType: "tel",
-    autoComplete: "tel",
-    placeholder: "(514) 555-0123",
-  },
 ];
 
 export function getVisibleQuestions(answers: Answers): QuestionDef[] {
@@ -220,9 +174,5 @@ export function isAnswered(q: QuestionDef, a: Answers): boolean {
     case "needsSaleMoney": return !!a.needsSaleMoney;
     case "canCarryTwoMortgages": return !!a.canCarryTwoMortgages;
     case "priority": return !!a.priority;
-    case "firstName": return !!(a.firstName ?? "").trim();
-    case "lastName": return !!(a.lastName ?? "").trim();
-    case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((a.email ?? "").trim());
-    case "phone": return (a.phone ?? "").replace(/\D/g, "").length >= 10;
   }
 }

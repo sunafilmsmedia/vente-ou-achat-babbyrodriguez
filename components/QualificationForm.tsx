@@ -9,7 +9,6 @@ import type { Answers } from "@/lib/types";
 import ProgressBar from "./ProgressBar";
 import ChoiceQuestion from "./questions/ChoiceQuestion";
 import RegionMultiSearch from "./questions/RegionMultiSearch";
-import TextQuestion from "./questions/TextQuestion";
 
 interface Props {
   onComplete: (answers: Answers) => void;
@@ -30,14 +29,9 @@ const STEP_NAMES: Record<string, string> = {
   needsSaleMoney: "necesidad_dinero_venta",
   canCarryTwoMortgages: "capacidad_dos_hipotecas",
   priority: "prioridad",
-  firstName: "nombre",
-  lastName: "apellido",
-  email: "correo",
-  phone: "telefono",
 };
 
-// Champs dont la valeur est un choix prédéfini → sûr à transmettre. Jamais
-// firstName/lastName/email/phone (PII) : seul le nom de l'étape est suivi pour eux.
+// Champs dont la valeur est un choix prédéfini → sûr à transmettre.
 const CHOICE_FIELDS = new Set([
   "hasBrokerContract",
   "reasonForChange",
@@ -240,7 +234,7 @@ interface RendererProps {
 }
 
 function QuestionRenderer({ question, answers, onUpdate }: RendererProps) {
-  const { id, choices, autoAdvance, inputType, placeholder, autoComplete, helper, maxRegions, regionsPlaceholder } = question;
+  const { id, choices, autoAdvance, maxRegions, regionsPlaceholder } = question;
 
   switch (id) {
     case "hasBrokerContract":
@@ -315,47 +309,6 @@ function QuestionRenderer({ question, answers, onUpdate }: RendererProps) {
           choices={choices!}
           value={answers.priority}
           onChange={(v) => onUpdate({ priority: v as Answers["priority"] }, !!autoAdvance)}
-        />
-      );
-    case "firstName":
-      return (
-        <TextQuestion
-          value={answers.firstName}
-          onChange={(v) => onUpdate({ firstName: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-        />
-      );
-    case "lastName":
-      return (
-        <TextQuestion
-          value={answers.lastName}
-          onChange={(v) => onUpdate({ lastName: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-        />
-      );
-    case "email":
-      return (
-        <TextQuestion
-          value={answers.email}
-          onChange={(v) => onUpdate({ email: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-        />
-      );
-    case "phone":
-      return (
-        <TextQuestion
-          value={answers.phone}
-          onChange={(v) => onUpdate({ phone: v }, false)}
-          type={inputType}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          helper={helper}
         />
       );
     default:

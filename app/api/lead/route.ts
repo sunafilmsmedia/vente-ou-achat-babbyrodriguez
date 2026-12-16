@@ -59,8 +59,10 @@ export async function POST(req: Request) {
   }
 
   const scoring = computeScoring(answers);
-  const firstName = (answers.firstName ?? "").trim();
-  const lastName = (answers.lastName ?? "").trim();
+  // Prénom/nom saisis séparément (ContactForm) ; sinon on découpe le nom complet.
+  const [nameFirst, ...nameRest] = name.trim().split(/\s+/);
+  const firstName = body.firstName?.trim() || nameFirst || "";
+  const lastName = body.firstName?.trim() ? (body.lastName?.trim() ?? "") : nameRest.join(" ");
   const villeActuelle = regionNames(answers.currentCity);
   const segment = quebecSegment();
 
