@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { computeScoring } from "@/lib/scoring";
 import { regionNames } from "@/lib/fallbackReport";
 import { BRAND } from "@/lib/brand";
+import { sendCapiLead } from "@/lib/metaCapi";
 import type { Answers, LeadPayload, LeadType } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -10,6 +11,10 @@ interface IncomingBody extends Partial<LeadPayload> {
   answers?: Answers;
   leadType?: LeadType;
   fbclid?: string;
+  fbc?: string;
+  fbp?: string;
+  // Identifiant partagé avec le pixel navigateur (déduplication CAPI)
+  eventId?: string;
 }
 
 // Segmentation jour/nuit selon l'heure du Québec (America/Montreal).
@@ -81,6 +86,8 @@ export async function POST(req: Request) {
     // Attribution pub Meta — toujours présent (vide si le lead ne vient pas
     // d'un clic sur une pub Facebook/Instagram).
     fbclid: fbclid ?? "",
+    fbc: body.fbc ?? "",
+    fbp: body.fbp ?? "",
 
     // Scoring
     netScore: scoring.netScore, // -100 (acheter avant) à +100 (vendre avant)
@@ -108,6 +115,25 @@ export async function POST(req: Request) {
     answers,
   };
 
+  // Meta Conversions API — Lead serveur, dédupliqué avec le pixel via eventId.
+  const capiPromise = sendCapiLead({
+    eventId: body.eventId,
+    email,
+    phone,
+    firstName: firstName || undefined,
+    lastName: lastName || undefined,
+    fbc: body.fbc,
+    fbp: body.fbp,
+    clientIp: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined,
+    userAgent: req.headers.get("user-agent") ?? undefined,
+    sourceUrl: req.headers.get("referer") ?? undefined,
+    customData: {
+      content_category: "real_estate_sell_or_buy_first",
+      verdict: scoring.verdict,
+      currency: "CAD",
+    },
+  });
+
   const webhookUrl = process.env.CRM_WEBHOOK_URL;
   const webhookSecret = process.env.CRM_WEBHOOK_SECRET;
 
@@ -129,6 +155,8 @@ export async function POST(req: Request) {
   } else {
     console.log("[lead] Stored (no webhook configured):", JSON.stringify(payload));
   }
+
+  await capiPromise;
 
   return NextResponse.json({ stored: true, verdict: scoring.verdict, leadType });
 }

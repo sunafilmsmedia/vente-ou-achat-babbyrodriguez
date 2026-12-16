@@ -17,6 +17,26 @@ export function captureFbclid(): void {
   }
 }
 
+// Cookies Meta (_fbc, _fbp) pour la CAPI. Si _fbc est absent mais qu'un
+// fbclid a été capturé, on reconstruit fbc au format Meta.
+export function getFbCookies(): { fbc?: string; fbp?: string } {
+  if (typeof window === "undefined") return {};
+  try {
+    const cookie = (n: string) =>
+      document.cookie.split("; ").find((c) => c.startsWith(n + "="))?.split("=")[1];
+    let fbc = cookie("_fbc");
+    const fbp = cookie("_fbp");
+    if (fbc) fbc = decodeURIComponent(fbc);
+    else {
+      const fbclid = getFbclid();
+      if (fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+    }
+    return { fbc, fbp };
+  } catch {
+    return {};
+  }
+}
+
 export function getFbclid(): string {
   if (typeof window === "undefined") return "";
   try {

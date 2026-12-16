@@ -10,7 +10,8 @@ import LoadingScreen from "@/components/LoadingScreen";
 import DisqualifiedScreen from "@/components/DisqualifiedScreen";
 import ResultsScreen from "@/components/results/ResultsScreen";
 import { trackStep } from "@/lib/track";
-import { getFbclid } from "@/lib/attribution";
+import { getFbclid, getFbCookies } from "@/lib/attribution";
+import { computeScoring } from "@/lib/scoring";
 import { trackLeadWithMatching } from "@/components/MetaPixel";
 import type { AnalyzeResponse, Answers } from "@/lib/types";
 
@@ -32,6 +33,33 @@ async function submitLead(answers: Answers): Promise<LeadResult | null> {
   const phone = (answers.phone ?? "").trim();
   if (!name || !email) return null;
 
+  // Même eventId pour le pixel navigateur et la CAPI serveur (dédup Meta).
+  const eventId =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `lead-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  // Lead navigateur tiré tout de suite, sans attendre le webhook CRM.
+  let verdict: string | undefined;
+  try {
+    verdict = computeScoring(answers).verdict;
+  } catch {
+    verdict = undefined;
+  }
+  trackLeadWithMatching(
+    {
+      email,
+      phone: phone || undefined,
+      firstName,
+      lastName: lastName || undefined,
+    },
+    {
+      content_category: "real_estate_sell_or_buy_first",
+      verdict,
+    },
+    eventId
+  );
+
   try {
     const res = await fetch("/api/lead", {
       method: "POST",
@@ -44,22 +72,11 @@ async function submitLead(answers: Answers): Promise<LeadResult | null> {
         answers,
         leadType: "vente_achat",
         fbclid: getFbclid(),
+        ...getFbCookies(),
+        eventId,
       }),
     });
     const data = await res.json();
-
-    trackLeadWithMatching(
-      {
-        email,
-        phone: phone || undefined,
-        firstName,
-        lastName: lastName || undefined,
-      },
-      {
-        content_category: "real_estate_sell_or_buy_first",
-        verdict: data.verdict,
-      }
-    );
     trackStep("soumis");
     return { stored: !!data.stored, firstName };
   } catch {
