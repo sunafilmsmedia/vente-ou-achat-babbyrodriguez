@@ -15,8 +15,7 @@ interface Props {
 }
 
 export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
@@ -33,8 +32,9 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
 
   const handleSubmit = async () => {
     setError(null);
-    if (!firstName.trim()) return setError("Su nombre es obligatorio.");
-    if (!lastName.trim()) return setError("Su apellido es obligatorio.");
+    const [firstName = "", ...lastParts] = fullName.trim().split(/\s+/);
+    const lastName = lastParts.join(" ");
+    if (!firstName) return setError("Su nombre completo es obligatorio.");
     if (!email.trim()) return setError("Su correo electrónico es obligatorio.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return setError("Formato de correo electrónico inválido.");
@@ -59,8 +59,8 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
         {
           email: email.trim(),
           phone: phone.trim(),
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName,
+          lastName: lastName || undefined,
         },
         { content_category: "real_estate_sell_or_buy_first", verdict },
         eventIdRef.current
@@ -72,9 +72,9 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: `${firstName.trim()} ${lastName.trim()}`,
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          name: fullName.trim().replace(/\s+/g, " "),
+          firstName,
+          lastName,
           email: email.trim(),
           phone: phone.trim(),
           consent,
@@ -91,7 +91,7 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
 
       onSubmitted({
         stored: !!data.stored,
-        firstName: firstName.trim(),
+        firstName,
       });
     } catch {
       setError("Ocurrió un error. Inténtelo de nuevo en unos segundos.");
@@ -134,24 +134,14 @@ export default function ContactForm({ answers, verdict, onSubmitted }: Props) {
           onChange={setEmail}
           placeholder="maria@ejemplo.com"
         />
-        <div className="grid grid-cols-2 gap-3">
-          <Field
-            label="Nombre"
-            required
-            autoComplete="given-name"
-            value={firstName}
-            onChange={setFirstName}
-            placeholder="María"
-          />
-          <Field
-            label="Apellido"
-            required
-            autoComplete="family-name"
-            value={lastName}
-            onChange={setLastName}
-            placeholder="Pérez"
-          />
-        </div>
+        <Field
+          label="Nombre completo"
+          required
+          autoComplete="name"
+          value={fullName}
+          onChange={setFullName}
+          placeholder="María Pérez"
+        />
         <Field
           label="Teléfono"
           required
