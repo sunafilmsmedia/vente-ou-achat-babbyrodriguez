@@ -2,9 +2,9 @@
 
 import Script from "next/script";
 
-// Microsoft Clarity — à fournir par déploiement via NEXT_PUBLIC_CLARITY_ID.
-// Vide = aucun script Clarity injecté.
-const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_ID ?? "";
+// Microsoft Clarity de Babby (ztp7fk941h) par défaut ;
+// NEXT_PUBLIC_CLARITY_ID peut le remplacer.
+const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_ID || "ztp7fk941h";
 
 export default function Clarity() {
   if (!CLARITY_PROJECT_ID) return null;
